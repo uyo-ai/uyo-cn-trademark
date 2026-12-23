@@ -11,6 +11,7 @@ description: >-
 description_zh: 面向独立开发者、创业团队与中小企业的中国大陆商标自助申报全流程助手，覆盖可注册性预审、尼斯分类 10 项标准小项规划、270元/类官费核算、合标黑白 JPG 图样生成、近似检索词生成与全周期台账追踪。
 description_en: End-to-end self-filing assistant for China trademarks on CNIPA, covering registrability pre-screening, Nice Classification 10-item presets, official fee calculation (270 CNY/class), compliant B&W JPG specimen generation, similarity query lists, and portfolio tracking.
 author: uyo
+license: MIT
 examples_zh:
   - "帮我规划一个独立 App 品牌 KOVAFLOW 的中国商标注册方案（第9类+第42类），计算官费并生成黑白图样"
   - "先对候选商标「青云笔记」「极速清理」做可注册性预审，并生成去中国商标网查重的检索词表"

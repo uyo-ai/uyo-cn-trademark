@@ -8,109 +8,111 @@
 
 # uyo-cn-trademark
 
-**由 `uyo` 开源的中国商标自助申请与品牌矩阵保护 Agent Skill（兼容 `skills.sh` 与腾讯 WorkBuddy 开放平台规范）。**
+**End-to-end China Trademark (CNIPA) self-filing & brand portfolio protection Agent Skill by `uyo` — compatible with `skills.sh`, WorkBuddy Open Platform, Claude.ai, and ClawHub.**
 
 [![Author: uyo](https://img.shields.io/badge/Author-uyo-FF6B4A?style=flat-square)](https://github.com/uyo-ai)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-FFB84D?style=flat-square)](https://skills.sh)
 [![CI](https://github.com/uyo-ai/uyo-cn-trademark/actions/workflows/ci.yml/badge.svg)](https://github.com/uyo-ai/uyo-cn-trademark/actions/workflows/ci.yml)
 [![GitHub Stars](https://img.shields.io/github/stars/uyo-ai/uyo-cn-trademark?style=flat-square&color=FFB84D)](https://github.com/uyo-ai/uyo-cn-trademark/stargazers)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-16a34a?style=flat-square)](./.github/PULL_REQUEST_TEMPLATE.md)
+[![GitHub Forks](https://img.shields.io/github/forks/uyo-ai/uyo-cn-trademark?style=flat-square)](https://github.com/uyo-ai/uyo-cn-trademark/network/members)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-16a34a?style=flat-square)](./CONTRIBUTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
+
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md)
+
+<br />
+
+<img src="./docs/assets/uyo-hero-banner.png" alt="uyo-cn-trademark Hero Banner" width="100%" />
 
 </div>
 
 ---
 
-面向独立开发者、SaaS 创业者与中小企业，覆盖 **国家知识产权局（CNIPA）商标网上服务系统（270 元/类自助电子申报）** 的前期全部准备工作：
+## Features
 
-- **可注册性预审指南**：依据《商标法》第 10/11/30/31 条快速排除禁用词、弱显著词与高撞车风险词。
-- **行业尼斯分类预设 + 10 项标准小项**：内置 `app`、`saas`、`ai`、`ecommerce`、`content`、`hardware` 等 CNIPA 官方标准中文小项（每类恰好 10 项，零超项费）。
-- **官费自动核算**：精准计算电子申报官费（270 元/类 + 超项 27 元/项）。
-- **近似查重词表生成器**：自动生成中文字拆词、英文形近/元音替换变体查重清单，配合中国商标网人工核验。
-- **合标黑白商标图样生成器**：一键生成符合 CNIPA 要求的白底黑字 JPG（400–1500px、sRGB、300 DPI、≤200KB），支持中英文混排与批量出图。
-- **全周期商标台账 CLI**：本地 JSON 记录申请号、类别、状态，精准推算受理/实审/公告期满/10 年续展提醒并导出 Markdown 表格。
+Built for indie developers, SaaS founders, and SMBs filing directly on the **CNIPA Online Trademark Service System** (`https://sbj.cnipa.gov.cn`, **¥270 / class** electronic fee):
 
-## 安装
+- **Registrability Pre-Screening**: Heuristic checks against China Trademark Law Articles 10, 11, 30, and 31 (forbidden terms, generic/descriptive roots, single-character risks, mixed-script split warnings).
+- **Nice Classification 10-Item Presets**: Curated CNIPA standard Chinese goods/services items for `app`, `saas`, `ai`, `ecommerce`, `content`, and `hardware` (exactly 10 items per class, zero extra-item fees).
+- **Official Fee Calculator**: Accurate electronic filing budget (`¥270 / class` + `¥27 / extra item`).
+- **Similarity Search Query Generator**: Generates CJK sliding-window substrings and Latin vowel/confusable-letter variants for manual verification on `wcjs.sbj.cnipa.gov.cn`.
+- **CNIPA-Compliant B&W Specimen Generator**: Renders crisp black-on-white `1000×1000` **300 DPI sRGB JPG** specimens automatically kept `<= 200 KB`.
+- **Lifecycle Portfolio Tracker CLI**: Zero-dependency local JSON ledger tracking application numbers, status, exact 3-month publication deadlines, and 10-year renewal reminders.
 
-### 方式一：通过 Agent Skills CLI 一键安装（推荐）
+---
 
-支持 Antigravity、Claude Code、Cursor、Codex、GitHub Copilot 等兼容 `SKILL.md` 的 AI 工具：
+## Installation
+
+### 1. Install via Agent Skills CLI (Recommended)
+
+Works with Antigravity, Claude Code, Cursor, Codex, GitHub Copilot, Cindy, etc.:
 
 ```bash
 npx skills add uyo-ai/uyo-cn-trademark
 ```
 
-或手动克隆到通用 Skills 目录：
+### 2. Optional Specimen Dependency
 
-```bash
-git clone https://github.com/uyo-ai/uyo-cn-trademark.git ~/.agents/skills/uyo-cn-trademark
-```
-
-### 方式二：安装 Python 图样生成依赖（可选，仅 `generate_specimen.py` 需要）
+`plan_filing.py` and `track_trademarks.py` use **Python standard library only**. Install Pillow only if generating JPG specimens:
 
 ```bash
 pip install pillow
 ```
 
-> `plan_filing.py` 与 `track_trademarks.py` 均为纯 Python 标准库实现，零第三方依赖。
+---
 
-## 快速上手
-
-### 1. 生成品牌/App 矩阵完整申报方案 + 查重表 + 黑白图样
+## Quick Start
 
 ```bash
+# 1. Generate a full filing plan, CNIPA 10-item CSV, similarity queries, and 300 DPI B&W JPGs
 python3 scripts/plan_filing.py \
   --brands "KOVAFLOW,青云笔记,星河手账" \
   --preset app \
   --applicant-type company \
   --make-specimens \
   --out ./trademark-pack
-```
 
-执行后在 `./trademark-pack/` 下生成：
-- `filing-plan.md`：完整申报方案（主体材料清单、官费明细、每类 10 项官方标准小项、近似查重词表、网申操作步骤）
-- `items.csv`：可直接对照填报的类别与标准小项明细表
-- `specimens/*.jpg`：符合 CNIPA 规格的 1000×1000 300 DPI 白底黑字商标图样
-
-### 2. 单独生成黑白商标图样
-
-```bash
+# 2. Generate a single CNIPA-compliant B&W JPG specimen
 python3 scripts/generate_specimen.py --text "KOVAFLOW" --out ./KOVAFLOW.jpg --size 1000
-```
 
-### 3. 记录并追踪已提交的商标
-
-```bash
+# 3. Track filed trademarks and renewal milestones
 python3 scripts/track_trademarks.py add \
   --name "KOVAFLOW" --class 9 --app-no "81234567" \
   --filed-date "2026-12-23" --status filed
-
 python3 scripts/track_trademarks.py list
 ```
 
-## 目录结构
+---
+
+## Repository Structure
 
 ```text
 uyo-cn-trademark/
 ├── .github/
-│   ├── workflows/ci.yml       # Python 3.10/3.11/3.12 自动测试
-│   └── PULL_REQUEST_TEMPLATE.md
-├── SKILL.md                   # Agent Skill 核心指令（兼容 skills.sh & WorkBuddy）
-├── README.md                  # 开源说明文档
-├── LICENSE                    # MIT 协议
-├── docs/
-│   └── assets/                # hiuyo 极简品牌字标
+│   ├── workflows/ci.yml           # Python 3.10/3.11/3.12 automated pytest suite
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── ISSUE_TEMPLATE/
+├── SKILL.md                       # 6-step CNIPA self-filing workflow (multi-platform frontmatter)
+├── README.md                      # English documentation
+├── README.zh-CN.md                # Chinese documentation
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
+├── LICENSE
+├── docs/assets/                   # Adaptive hiuyo wordmarks & hero banner
 ├── references/
-│   ├── nice-presets.md        # 常用行业尼斯分类与 CNIPA 标准 10 项参考
-│   └── preexam-rules.md       # 可注册性预审、近似判断与防坑指南
+│   ├── nice-presets.md            # CNIPA Nice Classification 10-item presets
+│   └── preexam-rules.md           # Pre-screening rules & App Store trademark guide
 ├── scripts/
-│   ├── nice_catalog.py        # 尼斯分类数据、官费计算与近似词变体引擎
-│   ├── plan_filing.py         # 申报方案 / CSV / 图样一键打包工具
-│   ├── generate_specimen.py   # CNIPA 合标黑白 JPG 图样生成器
-│   └── track_trademarks.py    # 商标申请进度与到期台账 CLI
+│   ├── nice_catalog.py            # Presets, fee calculator, pre-screening & similarity engine
+│   ├── plan_filing.py             # Plan Markdown + CSV + specimen pack generator
+│   ├── generate_specimen.py       # 300 DPI sRGB B&W JPG specimen generator
+│   └── track_trademarks.py        # Local JSON portfolio & renewal tracker CLI
 └── tests/
-    └── test_cn_trademark.py   # 单元测试
+    └── test_cn_trademark.py       # Pytest unit tests
 ```
+
+---
 
 ## Star History
 
@@ -122,10 +124,10 @@ uyo-cn-trademark/
  </picture>
 </a>
 
-## 免责声明
+---
 
-本项目仅供中国商标自助申报效率辅助与信息整理之用，不构成法律意见或代理承诺。官方实时近似状态、审查结论及法律争议请以国家知识产权局（CNIPA）官方公告与执业商标律师意见为准。
+## Disclaimer, Contributing & License
 
-## License
-
-[MIT](./LICENSE) © 2026 uyo (uyo-ai)
+- **Disclaimer**: This skill assists with workflow preparation and record-keeping only and does not constitute formal legal advice. Never bypass official CNIPA CAPTCHA or anti-bot protections.
+- See [CONTRIBUTING.md](./CONTRIBUTING.md), [SECURITY.md](./SECURITY.md), and [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
+- Licensed under [MIT](./LICENSE) © 2026 uyo (uyo-ai).
