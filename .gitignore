@@ -5,3 +5,5 @@ __pycache__/
 trademark-plan/
 trademark-pack/
 specimens/
+dist/
+*.zip
